@@ -87,7 +87,7 @@ class Nano(IntervalModule):
     currency = "USD"
     symbol = "Ӿ"
     wallet_addresses = ""
-    node = "https://rpc.nano.to"
+    node = "https://nanoslo.0x.no/proxy"
     color = "#FFFFFF"
     colorize = False
     color_up = "#00FF00"

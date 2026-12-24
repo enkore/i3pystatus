@@ -69,7 +69,7 @@ class NanoTest(unittest.TestCase):
                          {"action": "account_balance", "account": GENESIS})
         self.assertEqual(rpc_calls[1]["action"], "account_history")
         self.assertEqual(urlopen.call_args_list[1][0][0].full_url,
-                         "https://rpc.nano.to")
+                         "https://nanoslo.0x.no/proxy")
 
 
 if __name__ == '__main__':
