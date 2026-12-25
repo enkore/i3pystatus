@@ -151,7 +151,13 @@ class Nano(IntervalModule):
                     continue
                 account = self._rpc({"action": "account_balance",
                                      "account": address})
-                balance_raw += int(account.get("balance", "0"))
+                # A node answers an error (a rate limit, a bad request) with
+                # HTTP 200 and an "error" field and no balance: fail instead
+                # of showing 0.
+                if "error" in account or "balance" not in account:
+                    raise ValueError("Nano node error for {}: {}".format(
+                        address, account.get("error", "no balance")))
+                balance_raw += int(account["balance"])
                 receivable_raw += int(account.get("receivable")
                                       or account.get("pending") or "0")
                 history = self._rpc({"action": "account_history",

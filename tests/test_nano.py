@@ -88,6 +88,17 @@ class NanoTest(unittest.TestCase):
         i3nano.run()
         self.assertEqual(i3nano.output['full_text'], '0.00 1.23')
 
+    @patch('i3pystatus.core.util.internet.check_connection', return_value=True)
+    @patch('i3pystatus.nano.urllib.request.urlopen', autospec=True)
+    def test_node_error_is_not_a_zero_balance(self, urlopen, check_connection):
+        # nodes answer errors with HTTP 200, e.g. once the rate limit is hit
+        node_error = json.dumps({"error": "Too many requests"}).encode("utf-8")
+        urlopen.return_value.read.side_effect = [PRICE_CONTENT, node_error]
+        i3nano = nano.Nano(wallet_addresses=[GENESIS],
+                           format="{balance_xno}")
+        with self.assertRaisesRegex(ValueError, "Too many requests"):
+            i3nano.run()
+
 
 if __name__ == '__main__':
     unittest.main()
