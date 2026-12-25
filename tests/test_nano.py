@@ -71,6 +71,23 @@ class NanoTest(unittest.TestCase):
         self.assertEqual(urlopen.call_args_list[1][0][0].full_url,
                          "https://nanoslo.0x.no/proxy")
 
+    @patch('i3pystatus.core.util.internet.check_connection', return_value=True)
+    @patch('i3pystatus.nano.urllib.request.urlopen', autospec=True)
+    def test_receivable_of_unopened_account(self, urlopen, check_connection):
+        # never opened, 1234567890123456789012345678901 raw (above 2**53)
+        # sent to it and not received yet
+        unopened = json.dumps({
+            "balance": "0", "pending": "1234567890123456789012345678901",
+            "receivable": "1234567890123456789012345678901",
+        }).encode("utf-8")
+        no_history = json.dumps({"account": GENESIS, "history": ""})
+        urlopen.return_value.read.side_effect = [
+            PRICE_CONTENT, unopened, no_history.encode("utf-8")]
+        i3nano = nano.Nano(wallet_addresses=[GENESIS],
+                           format="{balance_xno} {receivable_xno}")
+        i3nano.run()
+        self.assertEqual(i3nano.output['full_text'], '0.00 1.23')
+
 
 if __name__ == '__main__':
     unittest.main()

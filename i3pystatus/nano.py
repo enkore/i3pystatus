@@ -66,6 +66,8 @@ class Nano(IntervalModule):
     * {last_tx_value}
     * {balance_xno}
     * {balance_fiat}
+    * {receivable_xno} (XNO sent to the addresses but not received yet;
+      for an address that was never opened, this is all it holds)
     * {symbol}
 
     """
@@ -142,6 +144,7 @@ class Nano(IntervalModule):
 
         if self.wallet_addresses:
             balance_raw = 0
+            receivable_raw = 0
             last_tx = None
             for address in self.wallet_addresses:
                 if not is_valid_address(address):
@@ -149,6 +152,8 @@ class Nano(IntervalModule):
                 account = self._rpc({"action": "account_balance",
                                      "account": address})
                 balance_raw += int(account.get("balance", "0"))
+                receivable_raw += int(account.get("receivable")
+                                      or account.get("pending") or "0")
                 history = self._rpc({"action": "account_history",
                                      "account": address, "count": "1"})
                 entries = history.get("history") or []
@@ -162,6 +167,7 @@ class Nano(IntervalModule):
             fdict["balance_xno"] = round(balance_xno, 2)
             balance_fiat = balance_xno * Decimal(str(fdict["last_price"]))
             fdict["balance_fiat"] = round(balance_fiat, 2)
+            fdict["receivable_xno"] = round(raw_to_xno(receivable_raw), 2)
             if last_tx:
                 fdict["last_tx_addr"] = last_tx.get("account", "")
                 fdict["last_tx_value"] = raw_to_xno(last_tx.get("amount", "0"))
